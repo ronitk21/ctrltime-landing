@@ -1,8 +1,11 @@
+import { HeroSection } from "@/components/Hero";
+import Navbar from "@/components/navbar";
 
 export default function Home() {
   return (
-    <div className="border h-screen px-2.5 py-3">
-      CtrlTime
+    <div className="h-screen px-2.5">
+      <Navbar />
+      <HeroSection />
     </div>
   );
 }
