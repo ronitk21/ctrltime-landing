@@ -1,14 +1,31 @@
-'use client'
+'use client';
 
-import { Button } from '@/components/ui/button'
-import { motion } from 'framer-motion'
-import { FaGithub } from 'react-icons/fa'
+import { Button } from '@/components/ui/button';
+import { authClient } from '@/lib/auth-client';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { FaGithub } from 'react-icons/fa';
+import { VscVscode } from 'react-icons/vsc';
+import DownloadGuideDialog from './download-guide-dialog';
 
-export function HeroSection() {
+export function HeroSection({ session }: { session: boolean }) {
+  const [selectedEditor, setSelectedEditor] = useState<'Cursor' | 'Vscode' | null>(null);
+
+  const handleSignin = async () => {
+    try {
+      await authClient.signIn.social({
+        provider: 'github',
+      });
+    } catch (error) {
+      console.error('Error during sign-in:', error);
+    }
+  };
+
+  console.log(session);
+
   return (
     <section className="text-foreground bg-background relative mx-auto my-10 flex flex-col items-center justify-center">
       <div className="px-4 py-10 md:py-16">
-        {/* Animated heading */}
         <h1 className="text-foreground relative z-10 mx-auto max-w-3xl text-center text-3xl leading-tight font-bold tracking-tight md:text-4xl lg:text-5xl">
           {'Bring your coding hours to life'.split(' ').map((word, index) => (
             <motion.span
@@ -27,7 +44,6 @@ export function HeroSection() {
           ))}
         </h1>
 
-        {/* Short, powerful description */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -39,36 +55,48 @@ export function HeroSection() {
           private, and beautifully effortless.
         </motion.p>
 
-        {/* Buttons */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 1 }}
-          className="relative z-10 mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row"
-        >
-          <Button className="w-full gap-2 sm:w-auto">
-            <FaGithub className="h-4 w-4" />
-            Continue with GitHub
-          </Button>
-          <Button variant="neutral" className="w-full sm:w-auto">
-            Watch Demo
-          </Button>
-        </motion.div>
+        {!session ? (
+          // 👇 user not logged in
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3, delay: 1 }}
+            className="relative z-10 mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row"
+          >
+            <Button className="w-full gap-2 sm:w-auto" onClick={handleSignin}>
+              <FaGithub className="h-4 w-4" />
+              Continue with GitHub
+            </Button>
+            <Button variant="neutral" className="w-full sm:w-auto">
+              Watch Demo
+            </Button>
+          </motion.div>
+        ) : (
+          // 👇 user logged in
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3, delay: 1 }}
+            className="relative z-10 mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row"
+          >
+            <Button onClick={() => setSelectedEditor('Cursor')} className="w-full gap-2 sm:w-auto">
+              Download for Cursor
+            </Button>
+            <Button
+              onClick={() => setSelectedEditor('Vscode')}
+              variant="neutral"
+              className="w-full gap-2 sm:w-auto"
+            >
+              <VscVscode className="h-4 w-4" />
+              Download for VS Code
+            </Button>
+          </motion.div>
+        )}
+        <DownloadGuideDialog
+          selectedEditor={selectedEditor}
+          onClose={() => setSelectedEditor(null)}
+        />
 
-        {/* Local option */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 1.1 }}
-          className="text-muted-foreground relative z-10 mt-3 text-center text-sm"
-        >
-          or continue{' '}
-          <button className="hover:text-foreground underline underline-offset-2 transition-colors">
-            locally
-          </button>
-        </motion.p>
-
-        {/* Demo video placeholder */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -87,7 +115,6 @@ export function HeroSection() {
           </video>
         </motion.div>
 
-        {/* Social Proof */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -127,5 +154,5 @@ export function HeroSection() {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }
