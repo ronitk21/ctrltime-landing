@@ -1,3 +1,4 @@
+import DownloadGuideDialog from "@/components/download-guide-dialog";
 import { HeroSection } from "@/components/Hero";
 import Navbar from "@/components/navbar";
 
@@ -6,6 +7,7 @@ export default function Home() {
     <div className="h-screen px-2.5">
       <Navbar />
       <HeroSection />
+      <DownloadGuideDialog />
     </div>
   );
 }
